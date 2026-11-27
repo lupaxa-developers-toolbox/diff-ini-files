@@ -40,14 +40,7 @@ def file_labels(path_a: str, path_b: str) -> tuple[str, str]:
     return path_a, path_b
 
 
-def render(
-    result: DiffResult,
-    *,
-    fmt: str,
-    show_common: bool,
-    color: bool,
-    width: int,
-) -> str:
+def render(result: DiffResult, *, fmt: str, show_common: bool, color: bool, width: int) -> str:
     """Render ``result`` as ``table``, ``text``, ``unified``, or ``json``."""
     if fmt == "json":
         payload = result.to_dict(include_identical=show_common)
@@ -100,10 +93,7 @@ def _summary_lines(result: DiffResult) -> list[str]:
     )
     label_width = max(len(label) for label, _count in rows)
     number_width = max(len(str(count)) for _label, count in rows)
-    count_lines = [
-        f"{label}:{' ' * (label_width - len(label) + 1)}{count:>{number_width}}"
-        for label, count in rows
-    ]
+    count_lines = [f"{label}:{' ' * (label_width - len(label) + 1)}{count:>{number_width}}" for label, count in rows]
     conclusion = "Files are identical." if result.identical else "Files are different."
     return ["Summary", "", *count_lines, "", conclusion]
 
@@ -170,10 +160,7 @@ def _section_rows(item: dict[str, object], kind: str, section: str) -> list[list
 
 
 def _grid(headers: list[str], rows: list[list[str]], width: int, color: bool) -> list[str]:
-    natural = [
-        max(_measure(headers[index]), *(_measure(row[index]) for row in rows))
-        for index in range(_COLUMNS)
-    ]
+    natural = [max(_measure(headers[index]), *(_measure(row[index]) for row in rows)) for index in range(_COLUMNS)]
     widths = _fit_widths(natural, width)
     lines = [_rule(widths, "┌", "┬", "┐"), *_painted_row(headers, widths, None)]
     for row in rows:
@@ -226,13 +213,7 @@ def _painted_row(cells: list[str], widths: list[int], status_code: str | None) -
 def _wrap_cell(text: str, column_width: int) -> list[str]:
     lines: list[str] = []
     for part in text.split("\n"):
-        wrapped = textwrap.wrap(
-            part,
-            column_width,
-            expand_tabs=False,
-            replace_whitespace=False,
-            drop_whitespace=False,
-        )
+        wrapped = textwrap.wrap(part, column_width, expand_tabs=False, replace_whitespace=False, drop_whitespace=False)
         lines.extend(wrapped if wrapped else [""])
     return lines
 
@@ -247,9 +228,7 @@ def _color_text_lines(lines: list[str]) -> list[str]:
         "SECTION ONLY IN B": "32",
         "DIFFERENCES": "33",
     }
-    return [
-        _color_line(line, header_colors[line]) if line in header_colors else line for line in lines
-    ]
+    return [_color_line(line, header_colors[line]) if line in header_colors else line for line in lines]
 
 
 def _color_unified_lines(lines: list[str]) -> list[str]:
@@ -321,11 +300,7 @@ def _ini_lines(key: str, value: str) -> list[str]:
     return [prefix + parts[0], *[indent + part for part in parts[1:]]]
 
 
-def _labelled_block(
-    items: list[dict[str, object]],
-    label_a: str,
-    label_b: str,
-) -> list[str]:
+def _labelled_block(items: list[dict[str, object]], label_a: str, label_b: str) -> list[str]:
     lines: list[str] = []
     current: str | None = None
     for item in items:

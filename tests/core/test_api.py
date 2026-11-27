@@ -38,10 +38,7 @@ def test_permission_denied(tmp_path: Path) -> None:
     other.write_text("[database]\nhost = localhost\n", encoding="utf-8")
     locked.chmod(0)
     try:
-        with pytest.raises(
-            InputError,
-            match=f"unable to read '{re.escape(str(locked))}': permission denied",
-        ):
+        with pytest.raises(InputError, match=f"unable to read '{re.escape(str(locked))}': permission denied"):
             compare_files(locked, other)
     finally:
         locked.chmod(0o644)
@@ -53,10 +50,7 @@ def test_invalid_utf8(tmp_path: Path) -> None:
     other = tmp_path / "other.ini"
     bad.write_bytes(b"\xff")
     other.write_text("[database]\nhost = localhost\n", encoding="utf-8")
-    with pytest.raises(
-        InputError,
-        match=f"unable to read '{re.escape(str(bad))}': invalid UTF-8",
-    ):
+    with pytest.raises(InputError, match=f"unable to read '{re.escape(str(bad))}': invalid UTF-8"):
         compare_files(bad, other)
 
 

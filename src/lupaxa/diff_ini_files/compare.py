@@ -103,14 +103,7 @@ class DiffResult:
         }
 
 
-def compare_documents(
-    doc_a: IniDocument,
-    doc_b: IniDocument,
-    options: CompareOptions | None = None,
-    *,
-    file_a: str = "a",
-    file_b: str = "b",
-) -> DiffResult:
+def compare_documents(doc_a: IniDocument, doc_b: IniDocument, options: CompareOptions | None = None, *, file_a: str = "a", file_b: str = "b") -> DiffResult:
     """Compare two documents parsed with the same ``ignore_case`` setting."""
     chosen = options if options is not None else CompareOptions()
     left = _index(doc_a, chosen.ignore_case)
@@ -127,22 +120,8 @@ def compare_documents(
             items.extend(_key_rows(sec_a.name, sec_a, sec_b, chosen))
     items.sort(key=lambda item: _item_sort(item, chosen.ignore_case))
     summary = _summary(items)
-    identical = not any(
-        (
-            summary.sections_only_a,
-            summary.sections_only_b,
-            summary.keys_only_a,
-            summary.keys_only_b,
-            summary.values_different,
-        )
-    )
-    return DiffResult(
-        file_a=file_a,
-        file_b=file_b,
-        identical=identical,
-        summary=summary,
-        differences=tuple(items),
-    )
+    identical = not any((summary.sections_only_a, summary.sections_only_b, summary.keys_only_a, summary.keys_only_b, summary.values_different))
+    return DiffResult(file_a=file_a, file_b=file_b, identical=identical, summary=summary, differences=tuple(items))
 
 
 def _index(document: IniDocument, ignore_case: bool) -> dict[str, Section]:
@@ -174,12 +153,7 @@ def _section_only(kind: str, section: Section, ignore_case: bool) -> SectionDiff
     return SectionDiff(type=kind, section=section.name, entries=entries)
 
 
-def _key_rows(
-    section_name: str,
-    sec_a: Section,
-    sec_b: Section,
-    options: CompareOptions,
-) -> list[KeyDiff]:
+def _key_rows(section_name: str, sec_a: Section, sec_b: Section, options: CompareOptions) -> list[KeyDiff]:
     left = {_fold(entry.key, options.ignore_case): entry for entry in sec_a.entries.values()}
     right = {_fold(entry.key, options.ignore_case): entry for entry in sec_b.entries.values()}
     rows: list[KeyDiff] = []

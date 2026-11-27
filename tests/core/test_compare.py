@@ -114,9 +114,7 @@ def test_ignore_whitespace_and_case_keep_stored_text() -> None:
     options = CompareOptions(ignore_case=True, ignore_whitespace=True)
     result = _cmp(left, right, options)
     assert result.identical is True
-    differences = cast(
-        list[dict[str, object]], result.to_dict(include_identical=True)["differences"]
-    )
+    differences = cast(list[dict[str, object]], result.to_dict(include_identical=True)["differences"])
     row = differences[0]
     assert row["section"] == "Database"
     assert row["value_a"] == "INFO "
@@ -125,15 +123,8 @@ def test_ignore_whitespace_and_case_keep_stored_text() -> None:
 
 def test_spec_example_shape() -> None:
     """The production and staging example reports five visible differences."""
-    production = (
-        "[database]\nhost = localhost\nport = 5432\nssl = true\n\n"
-        "[logging]\nlevel = INFO\n\n[cache]\nenabled = true\n"
-    )
-    staging = (
-        "[logging]\nlevel = DEBUG\n\n[database]\nssl = true\n"
-        "username = staging\nport = 3306\nhost = localhost\n\n"
-        "[security]\nenabled = true\n"
-    )
+    production = "[database]\nhost = localhost\nport = 5432\nssl = true\n\n[logging]\nlevel = INFO\n\n[cache]\nenabled = true\n"
+    staging = "[logging]\nlevel = DEBUG\n\n[database]\nssl = true\nusername = staging\nport = 3306\nhost = localhost\n\n[security]\nenabled = true\n"
     result = _cmp(production, staging)
     assert result.summary.sections_only_a == 1
     assert result.summary.sections_only_b == 1

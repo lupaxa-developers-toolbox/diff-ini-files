@@ -7,16 +7,7 @@ import pathlib
 import lupaxa.diff_ini_files as package
 
 REPO_SRC = pathlib.Path(__file__).resolve().parents[2] / "src" / "lupaxa" / "diff_ini_files"
-LIBRARY = (
-    "__init__.py",
-    "api.py",
-    "compare.py",
-    "errors.py",
-    "model.py",
-    "options.py",
-    "parser.py",
-    "version.py",
-)
+LIBRARY = ("__init__.py", "api.py", "compare.py", "errors.py", "model.py", "options.py", "parser.py", "version.py")
 
 
 def test_public_all() -> None:

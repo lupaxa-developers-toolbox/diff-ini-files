@@ -94,9 +94,7 @@ def parse(text: str, *, source: str, ignore_case: bool = False) -> IniDocument:
         section = current if current is not None else default_bucket()
         open_value = add_key(section, key, value, lineno)
 
-    sections = {
-        item.name: Section(name=item.name, entries=dict(item.entries)) for item in by_fold.values()
-    }
+    sections = {item.name: Section(name=item.name, entries=dict(item.entries)) for item in by_fold.values()}
     return IniDocument(sections=sections)
 
 

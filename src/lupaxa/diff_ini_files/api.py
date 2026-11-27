@@ -10,11 +10,7 @@ from lupaxa.diff_ini_files.options import CompareOptions
 from lupaxa.diff_ini_files.parser import parse
 
 
-def compare_files(
-    path_a: str | Path,
-    path_b: str | Path,
-    options: CompareOptions | None = None,
-) -> DiffResult:
+def compare_files(path_a: str | Path, path_b: str | Path, options: CompareOptions | None = None) -> DiffResult:
     """Compare the INI files at ``path_a`` and ``path_b``."""
     chosen = options if options is not None else CompareOptions()
     source_a = str(path_a)

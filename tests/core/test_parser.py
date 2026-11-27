@@ -26,10 +26,7 @@ def test_spacing_around_equals_and_kept_trailing_space() -> None:
 
 def test_inline_comment_requires_whitespace() -> None:
     """A hash is data unless a space or tab sits immediately before it."""
-    document = parse(
-        "[theme]\ncolor = #fff\nhost = localhost  # prod\n",
-        source="a.ini",
-    )
+    document = parse("[theme]\ncolor = #fff\nhost = localhost  # prod\n", source="a.ini")
     entries = document.sections["theme"].entries
     assert entries["color"].value == "#fff"
     assert entries["host"].value == "localhost"
@@ -37,14 +34,7 @@ def test_inline_comment_requires_whitespace() -> None:
 
 def test_quoted_inline_marks_stay_in_the_value() -> None:
     """A closed quote hides marks inside it. A comment after the quote is removed."""
-    document = parse(
-        "[database]\n"
-        'msg = "alpha # one"\n'
-        "note = 'alpha ; two'\n"
-        'after = "alpha" # note\n'
-        'open = "alpha # one\n',
-        source="a.ini",
-    )
+    document = parse('[database]\nmsg = "alpha # one"\nnote = \'alpha ; two\'\nafter = "alpha" # note\nopen = "alpha # one\n', source="a.ini")
     entries = document.sections["database"].entries
     assert entries["msg"].value == '"alpha # one"'
     assert entries["note"].value == "'alpha ; two'"
@@ -54,10 +44,7 @@ def test_quoted_inline_marks_stay_in_the_value() -> None:
 
 def test_quotes_and_interpolation_stay_literal() -> None:
     """Quotes and substitution syntax are stored unchanged."""
-    document = parse(
-        '[database]\nhost = "localhost"\nname = %(name)s\npath = ${path}\n',
-        source="a.ini",
-    )
+    document = parse('[database]\nhost = "localhost"\nname = %(name)s\npath = ${path}\n', source="a.ini")
     entries = document.sections["database"].entries
     assert entries["host"].value == '"localhost"'
     assert entries["name"].value == "%(name)s"
@@ -72,17 +59,9 @@ def test_empty_value_is_stored() -> None:
 
 def test_multiline_value_skips_indented_comments() -> None:
     """Indented lines continue the value. An indented comment does not."""
-    text = (
-        "[message]\n"
-        "text = This is line one\n"
-        "       This is line two  \n"
-        "       # skipped\n"
-        "       This is line three\n"
-    )
+    text = "[message]\ntext = This is line one\n       This is line two  \n       # skipped\n       This is line three\n"
     document = parse(text, source="a.ini")
-    assert document.sections["message"].entries["text"].value == (
-        "This is line one\nThis is line two  \nThis is line three"
-    )
+    assert document.sections["message"].entries["text"].value == ("This is line one\nThis is line two  \nThis is line three")
 
 
 def test_blank_line_ends_a_multiline_value() -> None:
@@ -142,10 +121,7 @@ def test_duplicate_section_reports_the_second_line() -> None:
 def test_duplicate_key_reports_the_second_line() -> None:
     """The second key assignment is invalid."""
     text = "[database]\nhost = a\nhost = b\n"
-    with pytest.raises(
-        ParseError,
-        match=r"duplicate key 'host' in section \[database\] at line 3",
-    ):
+    with pytest.raises(ParseError, match=r"duplicate key 'host' in section \[database\] at line 3"):
         parse(text, source="app.ini")
 
 

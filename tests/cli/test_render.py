@@ -78,22 +78,10 @@ Files are different.
 
 
 def _cmp(left: str, right: str, file_a: str = "a.ini", file_b: str = "b.ini") -> DiffResult:
-    return compare_documents(
-        parse(left, source=file_a),
-        parse(right, source=file_b),
-        file_a=file_a,
-        file_b=file_b,
-    )
+    return compare_documents(parse(left, source=file_a), parse(right, source=file_b), file_a=file_a, file_b=file_b)
 
 
-def _render(
-    result: DiffResult,
-    fmt: str,
-    *,
-    show_common: bool = False,
-    color: bool = False,
-    width: int = 80,
-) -> str:
+def _render(result: DiffResult, fmt: str, *, show_common: bool = False, color: bool = False, width: int = 80) -> str:
     return render(result, fmt=fmt, show_common=show_common, color=color, width=width)
 
 
@@ -136,13 +124,7 @@ def test_table_preserves_trailing_whitespace_in_values() -> None:
 def test_table_preserves_whitespace_only_value() -> None:
     """A whitespace-only stored value is not blank in the table."""
     diff = KeyDiff("value_different", "database", "flag", "  ", "x")
-    result = DiffResult(
-        file_a="a.ini",
-        file_b="b.ini",
-        identical=False,
-        summary=Summary(0, 0, 0, 0, 1, 0),
-        differences=(diff,),
-    )
+    result = DiffResult(file_a="a.ini", file_b="b.ini", identical=False, summary=Summary(0, 0, 0, 0, 1, 0), differences=(diff,))
     rendered = _render(result, "table")
     row = next(line for line in rendered.splitlines() if "flag" in line)
     assert row == "│ database │ flag │       │ x     │ VALUE DIFFERENT │"
@@ -162,10 +144,7 @@ def test_table_color_paints_value_different_without_changing_width() -> None:
 
 def test_table_colors_only_in_statuses() -> None:
     """Only-in-A statuses are red and only-in-B statuses are green."""
-    result = _cmp(
-        "[cache]\nenabled = true\n\n[database]\nport = 5432\n",
-        "[database]\nport = 3306\nusername = admin\n",
-    )
+    result = _cmp("[cache]\nenabled = true\n\n[database]\nport = 5432\n", "[database]\nport = 3306\nusername = admin\n")
     colored = _render(result, "table", color=True)
     assert "\033[31m" in colored
     assert "SECTION ONLY IN A" in colored
@@ -176,10 +155,7 @@ def test_table_colors_only_in_statuses() -> None:
 
 def test_text_section_only_and_differences_omit_common() -> None:
     """Text prints one-sided INI and labelled differences, without COMMON."""
-    result = _cmp(
-        "[cache]\nenabled = true\n\n[database]\nport = 5432\n",
-        "[database]\nport = 3306\nusername = admin\n",
-    )
+    result = _cmp("[cache]\nenabled = true\n\n[database]\nport = 5432\n", "[database]\nport = 3306\nusername = admin\n")
     text = _render(result, "text")
     assert text == TEXT_SECTION_DIFF
     assert "INI File Comparison" not in text
@@ -189,10 +165,7 @@ def test_text_section_only_and_differences_omit_common() -> None:
 
 def test_text_common_group_hides_identical_status_word() -> None:
     """COMMON holds identical keys, and the word IDENTICAL is table-only."""
-    result = _cmp(
-        "[cache]\nenabled = true\n\n[database]\nhost = localhost\nport = 5432\n",
-        "[database]\nhost = localhost\nport = 3306\nusername = admin\n",
-    )
+    result = _cmp("[cache]\nenabled = true\n\n[database]\nhost = localhost\nport = 5432\n", "[database]\nhost = localhost\nport = 3306\nusername = admin\n")
     hidden = _render(result, "text", show_common=False)
     assert "COMMON" not in hidden
     identical = next(line for line in hidden.splitlines() if line.startswith("Identical values"))
@@ -226,10 +199,7 @@ def test_text_section_only_empty_value_uses_bare_equals() -> None:
 
 def test_unified_marks_one_sided_sections_and_changed_keys() -> None:
     """Unified output uses signs for one-sided sections and changed keys."""
-    result = _cmp(
-        "[cache]\nenabled = true\n\n[database]\nport = 5432\n",
-        "[database]\nport = 3306\nusername = admin\n",
-    )
+    result = _cmp("[cache]\nenabled = true\n\n[database]\nport = 5432\n", "[database]\nport = 3306\nusername = admin\n")
     unified = _render(result, "unified")
     assert unified == UNIFIED_SECTION_DIFF
     assert "INI File Comparison" not in unified
@@ -238,10 +208,7 @@ def test_unified_marks_one_sided_sections_and_changed_keys() -> None:
 
 def test_json_uses_null_for_missing_values_and_never_color() -> None:
     """JSON is ``to_dict`` and does not turn a missing value into an empty string."""
-    result = _cmp(
-        "[cache]\nenabled = true\n\n[database]\nport = 5432\n",
-        "[database]\nport = 3306\nusername = admin\n",
-    )
+    result = _cmp("[cache]\nenabled = true\n\n[database]\nport = 5432\n", "[database]\nport = 3306\nusername = admin\n")
     rendered = _render(result, "json", color=True)
     assert "\033" not in rendered
     assert rendered.endswith("\n")
@@ -254,10 +221,7 @@ def test_json_uses_null_for_missing_values_and_never_color() -> None:
 
 def test_json_includes_identical_rows_only_when_requested() -> None:
     """``show_common`` selects ``include_identical`` for JSON."""
-    result = _cmp(
-        "[database]\nhost = localhost\nport = 1\n",
-        "[database]\nhost = localhost\nport = 2\n",
-    )
+    result = _cmp("[database]\nhost = localhost\nport = 1\n", "[database]\nhost = localhost\nport = 2\n")
     hidden = json.loads(_render(result, "json", show_common=False))
     shown = json.loads(_render(result, "json", show_common=True))
     assert all(row["type"] != "value_identical" for row in hidden["differences"])
@@ -323,10 +287,7 @@ def test_summary_numbers_share_a_column() -> None:
 
 def test_text_color_paints_differences_header() -> None:
     """Yellow marks the DIFFERENCES header when colour is enabled."""
-    result = _cmp(
-        "[cache]\nenabled = true\n\n[database]\nport = 5432\n",
-        "[database]\nport = 3306\nusername = admin\n",
-    )
+    result = _cmp("[cache]\nenabled = true\n\n[database]\nport = 5432\n", "[database]\nport = 3306\nusername = admin\n")
     colored = _render(result, "text", color=True)
     plain = _render(result, "text", color=False)
     assert "\033[33mDIFFERENCES\033[0m" in colored
@@ -335,10 +296,7 @@ def test_text_color_paints_differences_header() -> None:
 
 def test_unified_color_paints_minus_and_plus_lines() -> None:
     """Unified minus lines are red and plus lines are green when colour is enabled."""
-    result = _cmp(
-        "[cache]\nenabled = true\n\n[database]\nport = 5432\n",
-        "[database]\nport = 3306\nusername = admin\n",
-    )
+    result = _cmp("[cache]\nenabled = true\n\n[database]\nport = 5432\n", "[database]\nport = 3306\nusername = admin\n")
     colored = _render(result, "unified", color=True)
     plain = _render(result, "unified", color=False)
     assert "\033[31m- enabled = true\033[0m" in colored

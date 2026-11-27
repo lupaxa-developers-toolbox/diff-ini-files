@@ -55,10 +55,7 @@ def test_different_files_exit_one(tmp_path: Path, capsys: pytest.CaptureFixture[
     assert "VALUE DIFFERENT" in stdout or "Files are different." in stdout
 
 
-def test_quiet_difference_prints_nothing(
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_quiet_difference_prints_nothing(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Quiet mode keeps the difference status and skips the report."""
     path_a, path_b = _pair(tmp_path, _DIFFERENT_A, _DIFFERENT_B)
     assert main(_argv(path_a, path_b, "--quiet")) == 1
@@ -76,20 +73,14 @@ def test_json_format_is_plain_json(tmp_path: Path, capsys: pytest.CaptureFixture
     assert "\033" not in stdout
 
 
-def test_text_format_reports_differences(
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_text_format_reports_differences(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Text format exits 1 and prints the DIFFERENCES heading."""
     path_a, path_b = _pair(tmp_path, _DIFFERENT_A, _DIFFERENT_B)
     assert main(_argv(path_a, path_b, "--format", "text")) == 1
     assert "DIFFERENCES" in capsys.readouterr().out
 
 
-def test_unified_format_marks_removed_lines(
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_unified_format_marks_removed_lines(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Unified format exits 1 and includes a removed line."""
     path_a, path_b = _pair(tmp_path, _DIFFERENT_A, _DIFFERENT_B)
     assert main(_argv(path_a, path_b, "--format", "unified")) == 1
@@ -105,11 +96,7 @@ def test_yaml_format_is_rejected(tmp_path: Path, capsys: pytest.CaptureFixture[s
 
 
 @pytest.mark.parametrize("width", ["0", "-1", "abc"])
-def test_invalid_width(
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-    width: str,
-) -> None:
+def test_invalid_width(tmp_path: Path, capsys: pytest.CaptureFixture[str], width: str) -> None:
     """Zero, negative, and non-numeric widths return 2."""
     path_a, path_b = _pair(tmp_path, _DIFFERENT_A, _DIFFERENT_B)
     assert main(_argv(path_a, path_b, "--width", width)) == 2
@@ -165,11 +152,7 @@ def test_version_exits_zero(capsys: pytest.CaptureFixture[str]) -> None:
     assert re.search(r"\d+\.\d+", capsys.readouterr().out)
 
 
-def test_no_color_on_a_tty(
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_no_color_on_a_tty(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
     """``--no-color`` strips ANSI even when stdout is a terminal."""
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     path_a, path_b = _pair(tmp_path, _DIFFERENT_A, _DIFFERENT_B)
@@ -177,11 +160,7 @@ def test_no_color_on_a_tty(
     assert "\033" not in capsys.readouterr().out
 
 
-def test_no_color_env_on_a_tty(
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_no_color_env_on_a_tty(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
     """``NO_COLOR`` strips ANSI on a terminal when the flag is absent."""
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     monkeypatch.setenv("NO_COLOR", "1")
@@ -190,11 +169,7 @@ def test_no_color_env_on_a_tty(
     assert "\033" not in capsys.readouterr().out
 
 
-def test_tty_colors_value_different(
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_tty_colors_value_different(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
     """A terminal table paints VALUE DIFFERENT in yellow."""
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     monkeypatch.delenv("NO_COLOR", raising=False)
@@ -212,21 +187,13 @@ def test_show_common_prints_identical(tmp_path: Path, capsys: pytest.CaptureFixt
 
 def test_ignore_case_treats_info_as_equal(tmp_path: Path) -> None:
     """``INFO`` and ``info`` match when case is ignored."""
-    path_a, path_b = _pair(
-        tmp_path,
-        "[database]\nlevel = INFO\n",
-        "[database]\nlevel = info\n",
-    )
+    path_a, path_b = _pair(tmp_path, "[database]\nlevel = INFO\n", "[database]\nlevel = info\n")
     assert main(_argv(path_a, path_b, "--ignore-case")) == 0
 
 
 def test_ignore_whitespace_treats_trailing_space_as_equal(tmp_path: Path) -> None:
     """Trailing whitespace matches when whitespace is ignored."""
-    path_a, path_b = _pair(
-        tmp_path,
-        "[database]\nhost = localhost \n",
-        "[database]\nhost = localhost\n",
-    )
+    path_a, path_b = _pair(tmp_path, "[database]\nhost = localhost \n", "[database]\nhost = localhost\n")
     assert main(_argv(path_a, path_b, "--ignore-whitespace")) == 0
 
 

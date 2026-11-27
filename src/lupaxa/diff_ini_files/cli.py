@@ -35,72 +35,27 @@ def main(argv: list[str] | None = None) -> int:
     if width is None:
         return 2
     try:
-        result = compare_files(
-            args.file_a,
-            args.file_b,
-            CompareOptions(
-                ignore_case=bool(args.ignore_case),
-                ignore_whitespace=bool(args.ignore_whitespace),
-            ),
-        )
+        result = compare_files(args.file_a, args.file_b, CompareOptions(ignore_case=bool(args.ignore_case), ignore_whitespace=bool(args.ignore_whitespace)))
     except DiffIniError as exc:
         sys.stderr.write(f"Error: {exc}\n")
         return 2
     code = 0 if result.identical else 1
     if args.quiet:
         return code
-    sys.stdout.write(
-        render(
-            result,
-            fmt=fmt,
-            show_common=bool(args.show_common),
-            color=_color(fmt, bool(args.no_color)),
-            width=width,
-        )
-    )
+    sys.stdout.write(render(result, fmt=fmt, show_common=bool(args.show_common), color=_color(fmt, bool(args.no_color)), width=width))
     return code
 
 
 def _parser() -> _Parser:
     """Build the diff-ini-files argument parser."""
-    parser = _Parser(
-        prog="diff-ini-files",
-        description="Compare two INI files by section, key, and value.",
-    )
-    parser.add_argument(
-        "--show-common",
-        action="store_true",
-        help="Include identical keys in the report.",
-    )
-    parser.add_argument(
-        "--ignore-case",
-        action="store_true",
-        help="Compare names and values without case.",
-    )
-    parser.add_argument(
-        "--ignore-whitespace",
-        action="store_true",
-        help="Ignore leading and trailing whitespace in values.",
-    )
-    parser.add_argument(
-        "--format",
-        default="table",
-        help="Report format: table, text, unified, or json. Default: table.",
-    )
-    parser.add_argument(
-        "--quiet",
-        action="store_true",
-        help="Print nothing; still exit 0 when the files match and 1 when they differ.",
-    )
-    parser.add_argument(
-        "--no-color",
-        action="store_true",
-        help="Disable ANSI colour.",
-    )
-    parser.add_argument(
-        "--width",
-        help="Table width in columns. Default: the terminal width, or 80.",
-    )
+    parser = _Parser(prog="diff-ini-files", description="Compare two INI files by section, key, and value.")
+    parser.add_argument("--show-common", action="store_true", help="Include identical keys in the report.")
+    parser.add_argument("--ignore-case", action="store_true", help="Compare names and values without case.")
+    parser.add_argument("--ignore-whitespace", action="store_true", help="Ignore leading and trailing whitespace in values.")
+    parser.add_argument("--format", default="table", help="Report format: table, text, unified, or json. Default: table.")
+    parser.add_argument("--quiet", action="store_true", help="Print nothing; still exit 0 when the files match and 1 when they differ.")
+    parser.add_argument("--no-color", action="store_true", help="Disable ANSI colour.")
+    parser.add_argument("--width", help="Table width in columns. Default: the terminal width, or 80.")
     parser.add_argument("--version", action="version", version=get_version())
     parser.add_argument("file_a", metavar="FILE_A", help="First INI file.")
     parser.add_argument("file_b", metavar="FILE_B", help="Second INI file.")
